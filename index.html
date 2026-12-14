@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+    }
+    #slide-container {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+    #slide-img {
+      width: 100%;
+      height: 100%;
+      max-width: 1920px;
+      max-height: 1080px;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+    }
+    .nav-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: none;
+      padding: 16px 20px;
+      font-size: 20px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.2s;
+      z-index: 10;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.35); }
+    #prev { left: 20px; }
+    #next { right: 20px; }
+    #counter {
+      position: fixed;
+      bottom: 16px;
+      right: 24px;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 14px;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 4px 12px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <button id="prev" class="nav-btn" aria-label="Previous Slide">&#10094;</button>
+  <div id="slide-container">
+    <img id="slide-img" src="001.jpg" alt="Slide 1" />
+  </div>
+  <button id="next" class="nav-btn" aria-label="Next Slide">&#10095;</button>
+  <div id="counter">1 / 10</div>
+
+  <script>
+    const totalSlides = 10;
+    const fileExtension = "jpg";
+
+    let currentSlide = 1;
+    const imgEl = document.getElementById("slide-img");
+    const counterEl = document.getElementById("counter");
+
+    // Formats 1-9 as "001"-"009" and 10 as "0010"
+    function getFilename(slideNum) {
+      return `00${slideNum}.${fileExtension}`;
+    }
+
+    // Preload all slides in the background for instant transitions
+    for (let i = 1; i <= totalSlides; i++) {
+      const preload = new Image();
+      preload.src = getFilename(i);
+    }
+
+    function updateSlide() {
+      imgEl.src = getFilename(currentSlide);
+      imgEl.alt = `Slide ${currentSlide}`;
+      counterEl.textContent = `${currentSlide} / ${totalSlides}`;
+    }
+
+    function nextSlide() {
+      currentSlide = currentSlide < totalSlides ? currentSlide + 1 : 1;
+      updateSlide();
+    }
+
+    function prevSlide() {
+      currentSlide = currentSlide > 1 ? currentSlide - 1 : totalSlides;
+      updateSlide();
+    }
+
+    document.getElementById("slide-container").addEventListener("click", nextSlide);
+    document.getElementById("next").addEventListener("click", (e) => { e.stopPropagation(); nextSlide(); });
+    document.getElementById("prev").addEventListener("click", (e) => { e.stopPropagation(); prevSlide(); });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") nextSlide();
+      if (e.key === "ArrowLeft") prevSlide();
+    });
+
+    updateSlide();
+  </script>
+</body>
+</html>
